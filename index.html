@@ -61,11 +61,31 @@
     flex-shrink:0; display:inline-flex; align-items:center; gap:7px;
     background:rgba(255,255,255,0.96); color:#0b2a44; border-radius:999px; padding:8px 11px;
     font-size:12px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,0.22); min-height:36px;
+    border:2px solid #94a3b8; transition:background .2s, color .2s, border-color .2s;
   }
-  .dot{width:9px; height:9px; border-radius:999px; background:#94a3b8; box-shadow:0 0 0 3px rgba(148,163,184,.2)}
-  .dot.on{background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.22)}
-  .dot.warn{background:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.22)}
-  @media (prefers-color-scheme: dark){ .status-pill{ background:rgba(10,35,58,0.92); color:#eaf6ff } }
+  /* Sensor state must read at a glance: the whole pill changes
+     colour, border and wording per state — not just the dot.
+     ON = green fill, OFF = grey fill with a hollow dot,
+     waiting / paused = amber. The text always spells out
+     ON or OFF as well, so colour is never the only signal. */
+  .status-pill.is-on{ background:#dcfce7; color:#14532d; border-color:#16a34a }
+  .status-pill.is-off{ background:#e2e8f0; color:#334155; border-color:#64748b }
+  .status-pill.is-warn{ background:#fef3c7; color:#78350f; border-color:#d97706 }
+  .dot{width:10px; height:10px; flex-shrink:0; border-radius:999px; background:#64748b; box-shadow:0 0 0 3px rgba(100,116,139,.25)}
+  .dot.on{background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.28); animation:dotPulse 1.8s ease-in-out infinite}
+  .dot.off{background:transparent; border:2.5px solid #64748b; box-shadow:none; width:7px; height:7px}
+  .dot.warn{background:#d97706; box-shadow:0 0 0 3px rgba(217,119,6,.28)}
+  @keyframes dotPulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(22,163,74,.28) } 50%{ box-shadow:0 0 0 6px rgba(22,163,74,.12) } }
+  @media (prefers-reduced-motion: reduce){ .dot.on{ animation:none } }
+  @media (prefers-color-scheme: dark){
+    .status-pill{ background:rgba(10,35,58,0.92); color:#eaf6ff }
+    .status-pill.is-on{ background:#14532d; color:#bbf7d0; border-color:#4ade80 }
+    .status-pill.is-off{ background:#1e293b; color:#cbd5e1; border-color:#94a3b8 }
+    .status-pill.is-warn{ background:#451a03; color:#fde68a; border-color:#fbbf24 }
+    .dot.on{background:#4ade80}
+    .dot.off{border-color:#94a3b8}
+    .dot.warn{background:#fbbf24}
+  }
   /* Small bubble level — UI mode only. It lives inside <header>,
      which clean mode hides entirely, so it never appears in
      the no-UI (すっきり) view. */
@@ -102,6 +122,24 @@
   .btn-ghost{background:#eef6fb; color:#075985; border:1px solid #dbeafe}
   @media (prefers-color-scheme: dark){ .btn-ghost{background:#143656; color:#e0f2fe; border-color:#1e4a6b} }
   .btn-small{min-height:42px; font-size:13px; padding:0 13px}
+  /* Sensor toggle: the button itself shows the CURRENT state.
+     ON = solid green with a white ON badge; OFF = grey with a
+     dark OFF badge. The small hint says what a tap will do, so
+     state and action can never be confused. */
+  .btn-sensor{gap:8px; border:2px solid transparent; transition:background .2s, color .2s, border-color .2s}
+  .btn-sensor.is-on{background:#16a34a; color:#fff; border-color:#15803d; box-shadow:0 8px 20px rgba(22,163,74,.35)}
+  .btn-sensor.is-off{background:#e8eef4; color:#475569; border-color:#94a3b8; box-shadow:none}
+  .btn-sensor .onoff-badge{
+    display:inline-flex; align-items:center; justify-content:center; min-width:42px;
+    padding:3px 9px; border-radius:999px; font-size:12.5px; font-weight:900; letter-spacing:.08em; line-height:1.2;
+  }
+  .btn-sensor.is-on .onoff-badge{background:#fff; color:#15803d}
+  .btn-sensor.is-off .onoff-badge{background:#64748b; color:#fff}
+  .btn-sensor .onoff-hint{font-size:11px; font-weight:700; opacity:.78}
+  @media (prefers-color-scheme: dark){
+    .btn-sensor.is-off{background:#1e3a52; color:#cbd5e1; border-color:#64748b}
+    .btn-sensor.is-off .onoff-badge{background:#94a3b8; color:#0f2438}
+  }
   /* Auto-pause overlay (heat protection) */
   #pauseOverlay{
     position:absolute; inset:0; z-index:15; display:flex; align-items:center; justify-content:center;
@@ -283,9 +321,9 @@
       <p>端末を傾けると、水が重力の方向に寄って揺れます。横倒しや逆さまにしても、水はちゃんと下に溜まります。</p>
     </div>
     <div class="header-right">
-      <div class="status-pill" id="statusPill" role="status" aria-live="polite">
-        <span class="dot" id="statusDot"></span>
-        <span id="statusText">センサー未接続</span>
+      <div class="status-pill is-off" id="statusPill" role="status" aria-live="polite">
+        <span class="dot off" id="statusDot"></span>
+        <span id="statusText">センサー OFF（未接続）</span>
       </div>
       <div class="level-meter" id="levelMeter" aria-label="水準器：いまの傾き">
         <div class="level-track" aria-hidden="true"><div class="level-center"></div><div class="level-bubble" id="levelBubble"></div></div>
@@ -320,7 +358,7 @@
   <div class="controls">
     <div class="controls-inner">
       <div class="controls-top">
-        <button class="btn btn-primary btn-small" id="btnEnable2">📱 センサーをON</button>
+        <button class="btn btn-small btn-sensor is-off" id="btnEnable2" aria-pressed="false" aria-label="傾きセンサーはOFFです。タップでONにします"><span class="onoff-badge">OFF</span><span>センサー</span><span class="onoff-hint">タップでON</span></button>
         <button class="btn btn-ghost btn-small" id="btnSplash">🌊 波を立てる</button>
         <button class="btn btn-ghost btn-small" id="btnCalibrate">◎ 水平を合わせる</button>
         <span class="spacer"></span>
@@ -344,7 +382,7 @@
         </div>
       </div>
       <button type="button" class="btn btn-bg-open" id="btnOpenBg">🎨 背景の設定 <span class="bg-open-current">現在：<span id="bgNameMain">ダーク</span></span></button>
-      <div class="hint">使い方： 傾きセンサーは最初からONです（iPhoneでは最初のタップで許可ダイアログが出て、そのままONになります。止めたいときは上の「センサーをOFF」を押してください。右上の小さい水準器でいまの傾きが分かります）。端末をゆっくり傾ける（横倒し・逆さまもOK）／画面をドラッグして重力の向きを変える／水面をタップして波紋を作る。強く振ると水しぶきが出ます。物理演算は LiquidFun（Box2D系の粒子法流体エンジン）で、水そのものを粒子で計算しています。描画はメタボール方式で、粒子同士が溶け合った1つの水の塊として表示されます。水は全体に半透明で、厚い部分でも背景が透けて見え、表面や伸びる水の首の部分はさらに淡く透けます。水の中の小さな泡や、ゆっくり動く光のゆらぎも水越しに見えるので、透明感のある質感になります。塊同士が首を伸ばしてつながる粘りも残っています。発熱対策のため約5分で自動停止し、タップで再開します。「UIを消す（すっきり表示）」ボタンで文字や操作UIが全て消え、水だけの画面になります（「表示を戻す」ボタンだけ残ります）。</div>
+      <div class="hint">使い方： 傾きセンサーは最初からONです（iPhoneでは最初のタップで許可ダイアログが出て、そのままONになります。止めたいときは下のボタンでセンサーをOFFにしてください。今の状態は、右上のピル（緑＝ON／灰色＝OFF）と下のボタンのバッジで分かります。右上の小さい水準器でいまの傾きが分かります）。端末をゆっくり傾ける（横倒し・逆さまもOK）／画面をドラッグして重力の向きを変える／水面をタップして波紋を作る。強く振ると水しぶきが出ます。物理演算は LiquidFun（Box2D系の粒子法流体エンジン）で、水そのものを粒子で計算しています。描画はメタボール方式で、粒子同士が溶け合った1つの水の塊として表示されます。水は全体に半透明で、厚い部分でも背景が透けて見え、表面や伸びる水の首の部分はさらに淡く透けます。水の中の小さな泡や、ゆっくり動く光のゆらぎも水越しに見えるので、透明感のある質感になります。塊同士が首を伸ばしてつながる粘りも残っています。発熱対策のため約5分で自動停止し、タップで再開します。「UIを消す（すっきり表示）」ボタンで文字や操作UIが全て消え、水だけの画面になります（「表示を戻す」ボタンだけ残ります）。</div>
     </div>
   </div>
 
@@ -422,6 +460,7 @@
   var metaB = document.createElement('canvas');
   var mbCtx = metaB.getContext('2d', { willReadFrequently: true });
   var metaScale = 0.5, MW = 2, MH = 2;
+  var statusPill = document.getElementById('statusPill');
   var statusText = document.getElementById('statusText');
   var statusDot = document.getElementById('statusDot');
   var levelBubble = document.getElementById('levelBubble');
@@ -491,7 +530,7 @@
   var calibOffset = 0, lastRawAngle = 0;
   var sensorActive = false, sensorHasData = false;
   // Sensor is ON by default. sensorUserOff is set only when the
-  // user explicitly turns it off (the センサーをOFF button, or
+  // user explicitly turns it off (the sensor toggle button, or
   // choosing ドラッグで試す on the permission card); while it is
   // set, nothing — including the first-tap auto-enable below —
   // may turn the sensor back on.
@@ -680,8 +719,13 @@
   });
 
   function setStatus(mode, text){
+    // mode: 'on' (green pill), 'warn' (amber pill), anything
+    // else = off (grey pill, hollow dot). The pill, the dot and
+    // the wording all change together so the sensor state is
+    // never carried by one small coloured dot alone.
     statusText.textContent = text;
-    statusDot.className = 'dot' + (mode==='on'?' on': mode==='warn'?' warn':'');
+    statusDot.className = 'dot' + (mode==='on'?' on': mode==='warn'?' warn':' off');
+    statusPill.className = 'status-pill' + (mode==='on'?' is-on': mode==='warn'?' is-warn':' is-off');
   }
   function setMode(text){ modeChip.textContent = 'モード： ' + text; }
 
@@ -770,7 +814,7 @@
     }
     handleOrientation._pt = now; handleOrientation._pa = lastRawAngle;
     if(running){
-      setStatus('on','センサー接続中');
+      setStatus('on','センサー ON');
       setMode('センサー');
     }
   }
@@ -791,7 +835,16 @@
   var sensorInFlight=false;
   function syncSensorButton(){
     if(!btnEnable2) return;
-    btnEnable2.textContent = (sensorActive && !sensorUserOff) ? '📱 センサーをOFF' : '📱 センサーをON';
+    // The button displays the current state (badge + colour)
+    // and, separately, what a tap will do (the small hint) —
+    // previously it only swapped the words ON/OFF in the same
+    // blue button, so the label read as the action while users
+    // took it for the state.
+    var on = sensorActive && !sensorUserOff;
+    btnEnable2.className = 'btn btn-small btn-sensor' + (on ? ' is-on' : ' is-off');
+    btnEnable2.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btnEnable2.setAttribute('aria-label', on ? '傾きセンサーはONです。タップでOFFにします' : '傾きセンサーはOFFです。タップでONにします');
+    btnEnable2.innerHTML = '<span class="onoff-badge">' + (on ? 'ON' : 'OFF') + '</span><span>センサー</span><span class="onoff-hint">' + (on ? 'タップでOFF' : 'タップでON') + '</span>';
   }
   function disableSensor(){
     // Explicit user OFF: detach and remember the choice so the
@@ -804,7 +857,7 @@
       window.removeEventListener('deviceorientation', handleOrientation, true);
       sensorAttached = false;
     }
-    setStatus('warn','センサーOFF（ドラッグで操作できます）');
+    setStatus('off','センサー OFF');
     setMode('ドラッグ');
     syncSensorButton();
   }
@@ -825,7 +878,7 @@
               DeviceMotionEvent.requestPermission().catch(function(){});
             }
             attachSensor(); sensorActive=true; syncSensorButton();
-            setStatus('warn','センサー待機中…傾けてみてください');
+            setStatus('on','センサー ON（傾けてみてください）');
             centerCard.hidden=true;
             setMode('センサー');
           }else{
@@ -842,12 +895,12 @@
         });
       } else if(typeof DeviceOrientationEvent !== 'undefined'){
         attachSensor(); sensorActive=true; syncSensorButton();
-        setStatus('warn','センサー待機中…');
+        setStatus('on','センサー ON（待機中）');
         centerCard.hidden=true;
         setMode('センサー（自動）');
         setTimeout(function(){
           if(!sensorHasData){
-            setStatus('warn','センサー信号なし — ドラッグで遊べます');
+            setStatus('warn','センサー信号なし（ドラッグで遊べます）');
             setMode('ドラッグ');
             centerCard.hidden=false;
             document.getElementById('centerTitle').textContent='センサーの信号が届いていません';
@@ -1012,17 +1065,17 @@
     sensorActive = true; syncSensorButton();
     attachSensor();
     setTimeout(function(){
-      if(sensorHasData && !sensorUserOff){ centerCard.hidden=true; setStatus('on','センサー接続中'); }
+      if(sensorHasData && !sensorUserOff){ centerCard.hidden=true; setStatus('on','センサー ON'); }
     }, 1200);
   } else if(sensorNeedsPermission) {
     // iPhone / iPad Safari: on by default, but the permission
     // dialog needs a user tap — the first tap anywhere asks for
     // it (see the firstTapEnable handler above) and the sensor
     // turns on from that tap.
-    setStatus('warn', 'タップでセンサーON');
+    setStatus('warn', 'センサー OFF（タップでON）');
     document.getElementById('centerDesc').textContent='傾きセンサーは最初からONです。iPhone の Safari では許可が必要なため、画面のどこかを最初にタップすると「モーションと方向へのアクセス」の許可ダイアログが出て、そのままONになります。許可しなくても、画面を上下左右にドラッグすれば、横倒しや逆さまも含めて同じ動きを試せます。';
   } else {
-    setStatus('', 'センサー未接続');
+    setStatus('', 'センサー OFF（未接続）');
   }
   syncSensorButton();
 
@@ -1054,8 +1107,8 @@
     lastTs = 0;
     acc = 0;
     pauseOverlay.hidden = true;
-    if(sensorHasData) setStatus('on', 'センサー接続中');
-    else setStatus('', 'センサー未接続');
+    if(sensorHasData) setStatus('on', 'センサー ON');
+    else setStatus('', 'センサー OFF（未接続）');
     requestAnimationFrame(frame);
   }
   pauseOverlay.addEventListener('click', resumeSim);
