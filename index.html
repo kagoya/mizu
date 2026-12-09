@@ -419,7 +419,7 @@
       <button class="btn btn-primary" id="btnEnable">傾きセンサーを有効にする</button>
       <button class="btn btn-ghost" id="btnDismiss">ドラッグで試す</button>
     </div>
-    <p style="margin-top:10px; font-size:12px">※ Android / PC では許可なしで使える場合があります。その場合は自動で接続を試みます。</p>
+    <p style="margin-top:10px; font-size:12px">※ Android では許可なしで自動的に接続を試みます。PC など傾きセンサーのない環境では信号が届かないため、その場合は「センサー信号なし」と表示されます（ドラッグと矢印キーで操作できます）。</p>
   </div>
 
   <div id="pauseOverlay" hidden>
@@ -486,7 +486,7 @@
       </div>
       <button type="button" class="btn btn-particle-open" id="btnOpenParticles">💧 粒子の設定 <span class="particle-open-current">現在：<span id="particleNameMain">約6,000個 ・ ふつう ・ そら色</span></span></button>
       <button type="button" class="btn btn-bg-open" id="btnOpenBg">🎨 背景の設定 <span class="bg-open-current">現在：<span id="bgNameMain">ダーク</span></span></button>
-      <div class="hint">使い方： 傾きセンサーは最初からONです（iPhoneでは最初のタップで許可ダイアログが出て、そのままONになります。止めたいときは下のボタンでセンサーをOFFにしてください。今の状態は、右上のピル（緑＝ON／灰色＝OFF）と下のボタンのバッジで分かります。右上の小さい水準器でいまの傾きが分かります）。端末をゆっくり傾ける（横倒し・逆さまもOK）／画面をドラッグして重力の向きを変える／水面をタップして波紋を作る。強く振ると水しぶきが出ます。水の表現は上の「水の表現（エンジン）」で3種類から切り替えられます。LiquidFunは粒子法の物理エンジン（Box2D系）で水そのものを粒子で計算し、粒の一つひとつは描かず、輪郭のはっきりした連続した水の面として表示します。three.jsは軽量な粒子法で計算し、WebGLのシェーダーで粒子の密度をなめらかな水の塊に合成します。FLIPは格子法で計算し、指でドラッグすると水をかき混ぜられます。どのエンジンでも水は半透明で、厚みの中心が最も濃く、薄くなるにつれて正規分布の裾のように滑らかに澄んでいき、最も薄いところでは不透明度1%ほどまで下がって背景が透けて見えます（FLIPの「水面」描画では、水面近くが淡く深いところが濃い、深さのグラデーションになります）。水の中の小さな泡や、ゆっくり動く光のゆらぎも水越しに見えます。分かれた水の塊も、近づくとつながって1つになります。「粒子の設定」ボタンでは、粒子の大きさと数に加えて、水の色も変えられます（色のプリセット8色と、好きな色を選べるカラーピッカー付き。軽い／標準／細かいのプリセット付き）。発熱対策のため約5分で自動停止し、タップで再開します。「UIを消す（すっきり表示）」ボタンで文字や操作UIが全て消え、水だけの画面になります（「表示を戻す」ボタンだけ残ります）。</div>
+      <div class="hint">使い方： 傾きセンサーは最初からONです（iPhoneでは最初のタップで許可ダイアログが出て、そのままONになります。止めたいときは下のボタンでセンサーをOFFにしてください。今の状態は、右上のピル（緑＝ON／灰色＝OFF）と下のボタンのバッジで分かります。右上の小さい水準器でいまの傾きが分かります）。端末をゆっくり傾ける（横倒し・逆さまもOK）／画面をドラッグして重力の向きを変える（PCでは矢印キーでも同じことができます）／水面をタップして波紋を作る。強く振ると水しぶきが出ます。水の表現は上の「水の表現（エンジン）」で3種類から切り替えられます。LiquidFunは粒子法の物理エンジン（Box2D系）で水そのものを粒子で計算し、粒の一つひとつは描かず、輪郭のはっきりした連続した水の面として表示します。three.jsは軽量な粒子法で計算し、WebGLのシェーダーで粒子の密度をなめらかな水の塊に合成します。FLIPは格子法で計算し、指でドラッグすると水をかき混ぜられます。どのエンジンでも水は半透明で、厚みの中心が最も濃く、薄くなるにつれて正規分布の裾のように滑らかに澄んでいき、最も薄いところでは不透明度1%ほどまで下がって背景が透けて見えます（FLIPの「水面」描画では、水面近くが淡く深いところが濃い、深さのグラデーションになります）。水の中の小さな泡や、ゆっくり動く光のゆらぎも水越しに見えます。分かれた水の塊も、近づくとつながって1つになります。「粒子の設定」ボタンでは、粒子の大きさと数に加えて、水の色も変えられます（色のプリセット8色と、好きな色を選べるカラーピッカー付き。軽い／標準／細かいのプリセット付き）。発熱対策のため約5分で自動停止し、タップで再開します。「UIを消す（すっきり表示）」ボタンで文字や操作UIが全て消え、水だけの画面になります（「表示を戻す」ボタンだけ残ります）。</div>
     </div>
   </div>
 
@@ -736,6 +736,13 @@
   var sensorNeedsPermission = (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function');
   var shakeEnergy = 0;
   var manualUntil = 0;
+  // Set when the sensor is attached but no orientation data has
+  // ever arrived — the normal situation on PCs, which have no
+  // tilt sensor. While set, the status pill, the sensor button
+  // and the centre card say "no signal" honestly instead of
+  // claiming the sensor is on, and real data arriving later
+  // clears it again (see handleOrientation).
+  var sensorNoSignal = false, noSignalCardShown = false, noSignalTimer = 0;
   var gravVec = engineOK ? new b2Vec2(0, 9.8) : null;
 
   // Area helpers in meter space: polygon of the screen rect on the
@@ -1168,6 +1175,14 @@
     if(e.beta===null && e.gamma===null) return;
     if(e.beta===null || e.gamma===null) return;
     sensorHasData = true;
+    if(sensorNoSignal){
+      // Data finally arrived after the no-signal state was
+      // shown (e.g. a sensor was enabled later): restore the
+      // normal on-state display.
+      sensorNoSignal = false;
+      syncSensorButton();
+      if(noSignalCardShown){ centerCard.hidden = true; noSignalCardShown = false; }
+    }
     var beta = e.beta*Math.PI/180, gamma = e.gamma*Math.PI/180;
     // Gravity in device frame is (sin γ·cos β, −sin β, −cos γ·cos β), so in the
     // device's natural screen frame (x right, y down) it is (sin γ·cos β, sin β).
@@ -1219,10 +1234,38 @@
     }, true);
   }
 
+  // No-signal state: the sensor is attached but nothing has
+  // ever arrived. Show that honestly — amber pill, drag mode,
+  // an explanatory card, and a sensor button that offers a
+  // retry instead of pretending to be on.
+  function noteSensorNoSignal(){
+    sensorNoSignal = true;
+    setStatus('warn','センサー信号なし（PCなど）');
+    setMode('ドラッグ');
+    centerCard.hidden = false; noSignalCardShown = true;
+    document.getElementById('centerTitle').textContent = 'センサーの信号が届いていません';
+    document.getElementById('centerDesc').textContent = 'この環境では傾きセンサーの信号が届いていません（PCなど、傾きセンサーのない環境の可能性があります）。画面を上下左右にドラッグするか、矢印キー（←↑→↓）を押すと、重力の向きを変えてそのまま体験できます。';
+    syncSensorButton();
+  }
+  function armNoSignalWatchdog(){
+    if(noSignalTimer) clearTimeout(noSignalTimer);
+    noSignalTimer = setTimeout(function(){
+      noSignalTimer = 0;
+      if(!sensorHasData && sensorActive && !sensorUserOff) noteSensorNoSignal();
+    }, 2600);
+  }
+
   var sensorRequested=false;
   var sensorInFlight=false;
   function syncSensorButton(){
     if(!btnEnable2) return;
+    if(sensorNoSignal && !sensorUserOff){
+      btnEnable2.className = 'btn btn-small btn-sensor is-off';
+      btnEnable2.setAttribute('aria-pressed', 'false');
+      btnEnable2.setAttribute('aria-label', 'センサーの信号が届いていません。タップで再確認します');
+      btnEnable2.innerHTML = '<span class="onoff-badge">信号なし</span><span>センサー</span><span class="onoff-hint">タップで再確認</span>';
+      return;
+    }
     // The button displays the current state (badge + colour)
     // and, separately, what a tap will do (the small hint) —
     // previously it only swapped the words ON/OFF in the same
@@ -1241,6 +1284,8 @@
     sensorUserOff = true;
     sensorActive = false;
     sensorRequested = false;
+    sensorNoSignal = false; noSignalCardShown = false;
+    if(noSignalTimer){ clearTimeout(noSignalTimer); noSignalTimer = 0; }
     if(sensorAttached){
       window.removeEventListener('deviceorientation', handleOrientation, true);
       sensorAttached = false;
@@ -1254,6 +1299,7 @@
     // can both fire for one tap; never stack permission requests.
     if(sensorInFlight) return;
     sensorUserOff = false;
+    sensorNoSignal = false; noSignalCardShown = false;
     sensorRequested=true;
     setStatus('warn','許可を確認中…');
     try{
@@ -1265,7 +1311,7 @@
             if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
               DeviceMotionEvent.requestPermission().catch(function(){});
             }
-            attachSensor(); sensorActive=true; syncSensorButton();
+            attachSensor(); sensorActive=true; syncSensorButton(); armNoSignalWatchdog();
             setStatus('on','センサー ON（傾けてみてください）');
             centerCard.hidden=true;
             setMode('センサー');
@@ -1286,15 +1332,7 @@
         setStatus('on','センサー ON（待機中）');
         centerCard.hidden=true;
         setMode('センサー（自動）');
-        setTimeout(function(){
-          if(!sensorHasData){
-            setStatus('warn','センサー信号なし（ドラッグで遊べます）');
-            setMode('ドラッグ');
-            centerCard.hidden=false;
-            document.getElementById('centerTitle').textContent='センサーの信号が届いていません';
-            document.getElementById('centerDesc').textContent='この環境では傾きが取得できないようです（PCなど）。画面を上下左右にドラッグすると、水が重力に寄って揺れる様子をそのまま体験できます。';
-          }
-        }, 2600);
+        armNoSignalWatchdog();
       } else {
         setStatus('warn','この端末はセンサー非対応です');
         setMode('ドラッグ');
@@ -1308,7 +1346,8 @@
   // The header button is a toggle: ON by default, and tapping it
   // while on is the explicit OFF that the auto-enable must respect.
   btnEnable2.addEventListener('click', function(){
-    if(sensorActive && !sensorUserOff) disableSensor();
+    if(sensorNoSignal) enableSensor();
+    else if(sensorActive && !sensorUserOff) disableSensor();
     else enableSensor();
   });
   document.getElementById('btnDismiss').addEventListener('click', function(){
@@ -1453,9 +1492,11 @@
   if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function'){
     sensorActive = true; syncSensorButton();
     attachSensor();
+    setStatus('warn','センサー接続を確認中…');
     setTimeout(function(){
       if(sensorHasData && !sensorUserOff){ centerCard.hidden=true; setStatus('on','センサー ON'); }
     }, 1200);
+    armNoSignalWatchdog();
   } else if(sensorNeedsPermission) {
     // iPhone / iPad Safari: on by default, but the permission
     // dialog needs a user tap — the first tap anywhere asks for
@@ -1467,6 +1508,48 @@
     setStatus('', 'センサー OFF（未接続）');
   }
   syncSensorButton();
+
+  // --- Arrow keys: steer gravity from the keyboard (mainly for
+  // PCs, which have no tilt sensor). Pressing an arrow tilts
+  // gravity toward that edge of the screen; two arrows combine
+  // diagonally. The direction is fed through the same
+  // targetAngle/targetMag + manualUntil path as dragging, so it
+  // drives all three engines and briefly takes precedence over
+  // the sensor, exactly like a drag does. The tilt stays where
+  // the keys left it after they are released.
+  var arrowKeys = {};
+  var ARROW_VEC = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  function applyArrowKeys(){
+    var vx = 0, vy = 0, k;
+    for(k in arrowKeys){
+      if(arrowKeys[k]){ vx += ARROW_VEC[k][0]; vy += ARROW_VEC[k][1]; }
+    }
+    if(vx === 0 && vy === 0) return;
+    var len = Math.hypot(vx, vy);
+    targetAngle = Math.atan2(vx / len, vy / len);
+    targetMag = 1;
+    manualUntil = Date.now() + 1500;
+    setMode('キー操作');
+  }
+  window.addEventListener('keydown', function(e){
+    if(!ARROW_VEC[e.key]) return;
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    // Leave the arrows to form controls (the sliders use them)
+    // and to the full-screen settings screens.
+    if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if((particleScreen && !particleScreen.hidden) || (bgScreen && !bgScreen.hidden)) return;
+    arrowKeys[e.key] = true;
+    applyArrowKeys();
+    e.preventDefault();
+  });
+  window.addEventListener('keyup', function(e){
+    if(!ARROW_VEC[e.key] || !arrowKeys[e.key]) return;
+    delete arrowKeys[e.key];
+    applyArrowKeys();
+    manualUntil = Date.now() + 1500;
+  });
+  window.addEventListener('blur', function(){ arrowKeys = {}; });
 
   if(!engineOK){
     setStatus('warn','物理エンジンを読み込めませんでした');
@@ -2801,6 +2884,7 @@
     acc = 0;
     pauseOverlay.hidden = true;
     if(sensorHasData) setStatus('on', 'センサー ON');
+    else if(sensorNoSignal) setStatus('warn', 'センサー信号なし（PCなど）');
     else setStatus('', 'センサー OFF（未接続）');
     requestAnimationFrame(frame);
   }
